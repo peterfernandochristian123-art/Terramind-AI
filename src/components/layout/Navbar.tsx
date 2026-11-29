@@ -6,6 +6,7 @@ import { usePathname } from "next/navigation";
 import { Menu, Radar, X } from "lucide-react";
 import { useLanguage } from "@/components/providers/LanguageProvider";
 import { LanguageSwitcher } from "@/components/ui/LanguageSwitcher";
+import { AuthStatusButton } from "@/components/auth/AuthStatusButton";
 import { cn } from "@/lib/cn";
 
 export function Navbar() {
@@ -69,6 +70,7 @@ export function Navbar() {
         {/* Right Action + Language Switcher */}
         <div className="flex items-center gap-2.5">
           <LanguageSwitcher className="hidden sm:inline-flex" />
+          <AuthStatusButton variant="navbar" />
 
           <Link
             href="/dashboard"

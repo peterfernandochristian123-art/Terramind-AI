@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { CITY_PRESETS } from "@/lib/environment-api";
+import { createClient } from "@/lib/supabase/server";
 
 interface ScanRequestBody {
   location?: string;
@@ -121,6 +122,25 @@ Observation: ${observation}`;
     const rawText =
       geminiData?.candidates?.[0]?.content?.parts?.[0]?.text ?? "";
     const parsed = JSON.parse(rawText);
+
+    // Persist scan result to Supabase when the user is signed in
+    try {
+      const supabase = await createClient();
+      const {
+        data: { user },
+      } = await supabase.auth.getUser();
+      if (user) {
+        await supabase.from("ai_scans").insert({
+          user_id: user.id,
+          location,
+          observation,
+          live_context: liveContext,
+          analysis: parsed,
+        });
+      }
+    } catch {
+      // Non-fatal: scan response still succeeds even if history table isn't ready
+    }
 
     return NextResponse.json({
       analysis: parsed,

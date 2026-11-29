@@ -45,6 +45,25 @@ export function addSavedEcoReport(
     const updated = [report, ...existing];
     window.localStorage.setItem(STORAGE_KEY, JSON.stringify(updated));
     window.dispatchEvent(new Event(UPDATE_EVENT));
+
+    // Persist to Supabase backend when user is authenticated
+    void fetch("/api/reports", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(input),
+    })
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (data?.report?.id) {
+          const current = getSavedEcoReports();
+          const replaced = current.map((item) =>
+            item.id === report.id ? (data.report as SavedEcoReport) : item
+          );
+          window.localStorage.setItem(STORAGE_KEY, JSON.stringify(replaced));
+          window.dispatchEvent(new Event(UPDATE_EVENT));
+        }
+      })
+      .catch(() => {});
   }
 
   return report;
@@ -55,6 +74,27 @@ export function deleteSavedEcoReport(id: string): void {
   const updated = getSavedEcoReports().filter((r) => r.id !== id);
   window.localStorage.setItem(STORAGE_KEY, JSON.stringify(updated));
   window.dispatchEvent(new Event(UPDATE_EVENT));
+
+  void fetch(`/api/reports/${encodeURIComponent(id)}`, {
+    method: "DELETE",
+  }).catch(() => {});
+}
+
+export async function syncEcoReportsFromServer(): Promise<SavedEcoReport[]> {
+  if (typeof window === "undefined") return [];
+  try {
+    const res = await fetch("/api/reports");
+    if (!res.ok) return getSavedEcoReports();
+    const data = await res.json();
+    if (data?.authenticated && Array.isArray(data.reports)) {
+      window.localStorage.setItem(STORAGE_KEY, JSON.stringify(data.reports));
+      window.dispatchEvent(new Event(UPDATE_EVENT));
+      return data.reports as SavedEcoReport[];
+    }
+  } catch {
+    // Fallback to localStorage when offline
+  }
+  return getSavedEcoReports();
 }
 
 export function subscribeEcoReports(callback: () => void): () => void {

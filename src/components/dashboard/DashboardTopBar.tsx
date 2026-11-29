@@ -1,7 +1,8 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Bell, Calendar, ChevronDown, Menu, Search, Star, User } from "lucide-react";
+import { Bell, Calendar, Menu, Search, Star } from "lucide-react";
+import { AuthStatusButton } from "@/components/auth/AuthStatusButton";
 import { useLanguage } from "@/components/providers/LanguageProvider";
 import { Badge } from "@/components/ui/Badge";
 import { LanguageSwitcher } from "@/components/ui/LanguageSwitcher";
@@ -135,21 +136,8 @@ export function DashboardTopBar({ onOpenSidebar }: DashboardTopBarProps) {
             )}
           </div>
 
-          {/* User Profile */}
-          <div className="flex items-center gap-2 rounded-xl border border-white/10 bg-white/[0.03] px-2.5 py-1.5">
-            <span className="flex h-7 w-7 items-center justify-center rounded-full bg-gradient-to-br from-emerald-500/30 to-cyan-500/20 text-emerald-300 ring-1 ring-emerald-400/30">
-              <User className="h-3.5 w-3.5" />
-            </span>
-            <div className="hidden text-left sm:block">
-              <p className="text-xs font-bold leading-none text-[#f4fbf8]">
-                Alex Rivera
-              </p>
-              <p className="mt-0.5 font-mono text-[10px] font-semibold leading-none text-[#8faea0]">
-                Eco Analyst
-              </p>
-            </div>
-            <ChevronDown className="hidden h-3.5 w-3.5 text-[#647d72] sm:block" />
-          </div>
+          {/* User Profile & Auth */}
+          <AuthStatusButton variant="dashboard" />
         </div>
       </div>
     </header>

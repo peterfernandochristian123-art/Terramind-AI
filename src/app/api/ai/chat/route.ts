@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { createClient } from "@/lib/supabase/server";
 
 interface ChatMessage {
   role: "user" | "assistant";
@@ -69,6 +70,22 @@ ${conversationText}`;
     const reply =
       geminiData?.candidates?.[0]?.content?.parts?.[0]?.text ??
       "No response generated.";
+
+    // Persist chat exchange to Supabase when the user is signed in
+    try {
+      const supabase = await createClient();
+      const {
+        data: { user },
+      } = await supabase.auth.getUser();
+      if (user) {
+        await supabase.from("ai_chat_messages").insert([
+          { user_id: user.id, role: "user", content: latest },
+          { user_id: user.id, role: "assistant", content: reply },
+        ]);
+      }
+    } catch {
+      // Non-fatal: chat response still succeeds even if history table isn't ready
+    }
 
     return NextResponse.json({ reply });
   } catch (err) {
